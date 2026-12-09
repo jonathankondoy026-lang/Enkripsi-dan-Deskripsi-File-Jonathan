@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Enkripsi File: AES + RSA | Jonathan Christian Kondoy</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f7f9;--card:#fff;--ink:#16181d;--mut:#5b6270;--line:#dde1e8;--acc:#1f5fd6;--ok:#13795b;--bad:#b4281e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111317;--card:#1a1d23;--ink:#e8eaee;--mut:#9aa1ae;--line:#2b303a;--acc:#6ea0ff;--ok:#4ac29a;--bad:#ff8077}}
+:root[data-theme="dark"]{--bg:#111317;--card:#1a1d23;--ink:#e8eaee;--mut:#9aa1ae;--line:#2b303a;--acc:#6ea0ff;--ok:#4ac29a;--bad:#ff8077}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:820px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 6px}
+p{margin:0 0 10px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input[type=file],input[type=text]{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer;margin:10px 8px 0 0}
+button.sec{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+pre{margin:12px 0 0;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;white-space:pre-wrap;word-break:break-word;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:320px;overflow:auto}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.flow{font-size:13px;color:var(--mut);margin:0}
+
+main{counter-reset:s}
+.hero{background:linear-gradient(135deg,#1f5fd6,#6a3fd1);color:#fff;border-radius:16px;padding:26px 22px;margin:4px 0 8px;box-shadow:0 6px 24px rgba(31,95,214,.28)}
+.hero h1{font-size:26px;margin:0 0 6px;color:#fff}
+.hero p{color:rgba(255,255,255,.88);margin:0 0 14px}
+.hero .by{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+.chips span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12.5px;color:var(--mut)}
+.card{box-shadow:0 1px 3px rgba(0,0,0,.06);transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:0 6px 18px rgba(0,0,0,.1);transform:translateY(-1px)}
+.card h2{display:flex;align-items:center;gap:10px;font-size:17px}
+.card h2::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-size:13px;flex:none}
+button{transition:filter .15s,transform .1s}button:hover{filter:brightness(1.12)}button:active{transform:scale(.97)}
+footer{text-align:center;color:var(--mut);font-size:13px;margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+footer b{color:var(--ink)}
+
+/* Tema biru-hitam neon */
+body{color-scheme:dark;--bg:#04060d;--card:#0a1121;--ink:#e6f1ff;--mut:#8ea8cf;--line:#123264;--acc:#00d4ff;--ok:#00ffa3;--bad:#ff4d6d;
+background:radial-gradient(900px 500px at 85% -10%,rgba(0,102,255,.28),transparent 60%),radial-gradient(700px 420px at -10% 10%,rgba(0,212,255,.14),transparent 60%),#04060d;background-attachment:fixed}
+.hero{background:linear-gradient(135deg,#020a22 0%,#07204f 60%,#0a3a8f 100%);border:1px solid #00d4ff;box-shadow:0 0 0 1px rgba(0,212,255,.25),0 0 28px rgba(0,212,255,.35),inset 0 0 40px rgba(0,102,255,.25)}
+.hero h1{text-shadow:0 0 12px rgba(0,212,255,.9),0 0 28px rgba(0,102,255,.8)}
+.hero .by{background:rgba(0,212,255,.12);border-color:#00d4ff;color:#aef0ff;box-shadow:0 0 12px rgba(0,212,255,.4)}
+.chips span{border-color:#0b4a8c;background:#071226;color:#9fd8ff;box-shadow:0 0 8px rgba(0,150,255,.18)}
+.card{border-color:#0f3b78;box-shadow:0 0 0 1px rgba(0,120,255,.08),0 4px 18px rgba(0,0,0,.5)}
+.card:hover{border-color:#00d4ff;box-shadow:0 0 0 1px rgba(0,212,255,.4),0 0 22px rgba(0,212,255,.28)}
+.card h2::before{background:#00d4ff;color:#021018;box-shadow:0 0 12px #00d4ff}
+button{background:linear-gradient(90deg,#0047ff,#00d4ff);color:#021018;box-shadow:0 0 14px rgba(0,212,255,.45)}
+button.sec{background:transparent;color:#00d4ff;border:1px solid #00d4ff;box-shadow:0 0 10px rgba(0,212,255,.3)}
+input[type=file],input[type=text]{background:#050b18;border-color:#12408a;color:var(--ink)}
+input:focus{outline:none;border-color:#00d4ff;box-shadow:0 0 10px rgba(0,212,255,.5)}
+pre{background:#030812;border-color:#0f3b78}
+.ok{text-shadow:0 0 8px rgba(0,255,163,.5)}.bad{text-shadow:0 0 8px rgba(255,77,109,.5)}
+footer{border-top-color:#0f3b78}footer b{color:#00d4ff;text-shadow:0 0 8px rgba(0,212,255,.6)}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<h1>🔐 Enkripsi File: AES + RSA</h1>
+<p>Kerahasiaan dengan AES-256-GCM (kunci dibungkus RSA-OAEP), autentikasi dengan tanda tangan digital RSA-PSS. Semua proses berjalan di browser Anda; file tidak diunggah ke mana pun.</p>
+<span class="by">Dibuat oleh Jonathan Christian Kondoy</span>
+</header>
+<div class="chips"><span>🔒 Kerahasiaan: AES-256-GCM</span><span>🗝️ Pertukaran kunci: RSA-OAEP</span><span>✍️ Autentikasi: RSA-PSS</span></div>
+
+<div class="card"><h2>Buat kunci</h2>
+<p>Setiap pihak (misalnya Alice dan Bob) membuat satu identitas. Hasilnya dua file: kunci privat (rahasia) dan kunci publik (dibagikan).</p>
+<label for="kname">Nama identitas</label><input type="text" id="kname" value="alice">
+<button id="bgen">Buat kunci RSA-2048</button>
+<pre id="ogen">Belum ada kunci.</pre></div>
+
+<div class="card"><h2>Enkripsi dan tanda tangani</h2>
+<p class="flow">File → AES-GCM → kunci AES dibungkus kunci publik penerima → ditandatangani kunci privat pengirim.</p>
+<label for="fin">File yang dienkripsi (apa saja)</label><input type="file" id="fin">
+<label for="rpub">Kunci publik penerima (…-public.json)</label><input type="file" id="rpub" accept=".json">
+<label for="spriv">Kunci privat pengirim (…-private.json)</label><input type="file" id="spriv" accept=".json">
+<button id="benc">Enkripsi</button><pre id="oenc">Menunggu input.</pre></div>
+
+<div class="card"><h2>Verifikasi dan dekripsi</h2>
+<p class="flow">Tanda tangan diperiksa lebih dulu; dekripsi hanya jalan jika valid.</p>
+<label for="pin">Paket terenkripsi (….enc.json)</label><input type="file" id="pin" accept=".json">
+<label for="rpriv">Kunci privat penerima (…-private.json)</label><input type="file" id="rpriv" accept=".json">
+<label for="spub">Kunci publik pengirim (…-public.json)</label><input type="file" id="spub" accept=".json">
+<button id="bdec">Verifikasi dan dekripsi</button><pre id="odec">Menunggu input.</pre></div>
+
+<div class="card"><h2>Uji otomatis (untuk laporan)</h2>
+<p>Menjalankan empat skenario sekaligus dengan kunci sementara: normal, file diubah, pemalsu, dan penerima salah.</p>
+<button id="btest" class="sec">Jalankan uji</button><pre id="otest">Belum dijalankan.</pre></div>
+<footer>Tugas Akhir: Enkripsi dan Dekripsi File &middot; dibuat oleh <b>Jonathan Christian Kondoy</b></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const OAEP={name:"RSA-OAEP",hash:"SHA-256"},PSS={name:"RSA-PSS",hash:"SHA-256"},S=crypto.subtle;
+const b64=u=>{u=new Uint8Array(u);let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const cat=(...a)=>{a=a.map(x=>new Uint8Array(x));const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
+const imp=(b,f,a,u)=>S.importKey(f,unb64(b),a,false,u);
+const exp=async(k,f)=>b64(await S.exportKey(f,k));
+const readText=async el=>{const f=el.files[0];if(!f)throw new Error("File belum dipilih.");return f.text()};
+const readJSON=async el=>JSON.parse(await readText(el));
+async function save(name,data,out){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data]));a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  out.textContent+="\nFile diunduh: "+name;
+}
+function btn(out,label,fn){const b=document.createElement("button");b.className="sec";b.textContent=label;b.onclick=fn;out.after(b)}
+
+async function genIdentity(){
+  const mk=(a,u)=>S.generateKey({...a,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,u);
+  const e=await mk(OAEP,["encrypt","decrypt"]),s=await mk(PSS,["sign","verify"]);
+  return {enc_pub:await exp(e.publicKey,"spki"),enc_priv:await exp(e.privateKey,"pkcs8"),
+          sig_pub:await exp(s.publicKey,"spki"),sig_priv:await exp(s.privateKey,"pkcs8")};
+}
+const pubOf=k=>({type:"public",enc_pub:k.enc_pub,sig_pub:k.sig_pub});
+const privOf=k=>({type:"private",...k});
+
+function signed(name,ek,nonce,ct){return cat(new TextEncoder().encode(name),[0],ek,nonce,ct)}
+async function encrypt(bytes,name,rpub,spriv){
+  const aes=await S.generateKey({name:"AES-GCM",length:256},true,["encrypt"]);
+  const nonce=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await S.encrypt({name:"AES-GCM",iv:nonce},aes,bytes);                       // kerahasiaan
+  const ek=await S.encrypt({name:"RSA-OAEP"},await imp(rpub.enc_pub,"spki",OAEP,["encrypt"]),await S.exportKey("raw",aes));
+  const sig=await S.sign({name:"RSA-PSS",saltLength:32},await imp(spriv.sig_priv,"pkcs8",PSS,["sign"]),signed(name,ek,nonce,ct)); // autentikasi
+  return {v:1,name,enc_key:b64(ek),nonce:b64(nonce),ciphertext:b64(ct),signature:b64(sig)};
+}
+async function decrypt(p,rpriv,spub){
+  const ek=unb64(p.enc_key),nonce=unb64(p.nonce),ct=unb64(p.ciphertext);
+  const ok=await S.verify({name:"RSA-PSS",saltLength:32},await imp(spub.sig_pub,"spki",PSS,["verify"]),unb64(p.signature),signed(p.name,ek,nonce,ct));
+  if(!ok)throw new Error("Tanda tangan TIDAK valid: file diubah atau bukan dari pengirim ini.");
+  let raw;try{raw=await S.decrypt({name:"RSA-OAEP"},await imp(rpriv.enc_priv,"pkcs8",OAEP,["decrypt"]),ek)}
+  catch(e){throw new Error("Tanda tangan valid, tetapi kunci privat penerima salah (kunci AES tidak bisa dibuka).")}
+  const aes=await S.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
+  return new Uint8Array(await S.decrypt({name:"AES-GCM",iv:nonce},aes,ct));
+}
+const hex=async b=>[...new Uint8Array(await S.digest("SHA-256",b))].map(x=>x.toString(16).padStart(2,"0")).join("");
+
+$("bgen").onclick=async()=>{
+  const o=$("ogen"),n=($("kname").value||"kunci").trim().replace(/[^\w-]/g,"")||"kunci";
+  o.textContent="Membuat kunci…";
+  try{const k=await genIdentity();
+    o.textContent="Kunci “"+n+"” dibuat. Simpan dua file di bawah; jangan bagikan kunci privat.";
+    await save(n+"-private.json",JSON.stringify(privOf(k),null,1),o);
+    await save(n+"-public.json",JSON.stringify(pubOf(k),null,1),o);
+  }catch(e){o.textContent="Gagal: "+e.message}
+};
+$("benc").onclick=async()=>{
+  const o=$("oenc");
+  try{const f=$("fin").files[0];if(!f)throw new Error("Pilih file yang akan dienkripsi.");
+    const rp=await readJSON($("rpub")),sp=await readJSON($("spriv"));
+    if(!rp.enc_pub)throw new Error("File kunci publik penerima tidak valid.");
+    if(!sp.sig_priv)throw new Error("Pengirim harus memakai file kunci PRIVAT.");
+    const bytes=await f.arrayBuffer(),pkg=await encrypt(bytes,f.name,rp,sp);
+    o.innerHTML="<span class=ok>Berhasil.</span> “"+f.name.replace(/[<>&]/g,"")+"” ("+bytes.byteLength+" byte) dienkripsi dan ditandatangani.\nPotongan ciphertext: "+pkg.ciphertext.slice(0,60)+"…";
+    await save(f.name+".enc.json",JSON.stringify(pkg),o);
+  }catch(e){o.innerHTML="<span class=bad>Gagal:</span> "+String(e.message).replace(/[<>&]/g,"")}
+};
+$("bdec").onclick=async()=>{
+  const o=$("odec");
+  try{const p=await readJSON($("pin")),rp=await readJSON($("rpriv")),sp=await readJSON($("spub"));
+    if(!rp.enc_priv)throw new Error("Penerima harus memakai file kunci PRIVAT.");
+    const out=await decrypt(p,rp,sp);
+    let prev="";try{prev="\nPratinjau: "+new TextDecoder("utf-8",{fatal:true}).decode(out.slice(0,300))}catch(e){}
+    o.textContent="Tanda tangan valid. Dekripsi berhasil: "+p.name+" ("+out.length+" byte)\nSHA-256: "+await hex(out)+prev;
+    o.className="ok";await save(p.name,out,o);
+  }catch(e){o.className="bad";o.textContent="Gagal: "+e.message}
+};
+$("btest").onclick=async()=>{
+  const o=$("otest");o.className="";o.textContent="Membuat kunci Alice, Bob, Eve…\n";
+  const log=(ok,t)=>{o.textContent+=(ok?"✓ ":"✗ ")+t+"\n"};
+  try{
+    const [a,b,e]=await Promise.all([genIdentity(),genIdentity(),genIdentity()]);
+    const msg=new TextEncoder().encode("Dokumen rahasia tugas akhir: Alice ke Bob.");
+    const pkg=await encrypt(msg,"rahasia.txt",pubOf(b),a);
+    const h0=await hex(msg);
+    const r=await decrypt(pkg,b,pubOf(a));
+    log(await hex(r)===h0,"Normal: hash SHA-256 asli = hasil dekripsi");
+    const t=unb64(pkg.ciphertext);t[0]^=1;
+    try{await decrypt({...pkg,ciphertext:b64(t)},b,pubOf(a));log(false,"File diubah: tidak terdeteksi")}
+    catch(x){log(true,"File diubah 1 byte: ditolak (tanda tangan tidak valid)")}
+    const fake=await encrypt(msg,"rahasia.txt",pubOf(b),e);
+    try{await decrypt(fake,b,pubOf(a));log(false,"Pemalsu: tidak terdeteksi")}
+    catch(x){log(true,"Dikirim Eve tetapi diklaim dari Alice: ditolak")}
+    try{await decrypt(pkg,e,pubOf(a));log(false,"Penerima salah: bisa dibuka")}
+    catch(x){log(true,"Dibuka dengan kunci privat Eve: gagal, isi tetap rahasia")}
+    o.textContent+="\nSelesai.";
+  }catch(x){o.textContent+="Gagal: "+x.message}
+};
+</script>
+</body>
+</html>
